@@ -16,7 +16,11 @@ export default function App() {
     return (
       <main>
         <h1>{page.title}</h1>
-        <p>{page.description}</p>
+        {window.location.pathname === "/reaction-time" ? (
+          <ReactionTimeTest />
+        ) : (
+          <p>{page.description}</p>
+        )}
         <button onClick={() => window.location.assign("/")}>Home</button>
       </main>
     );
