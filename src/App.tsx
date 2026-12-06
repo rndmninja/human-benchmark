@@ -1,3 +1,4 @@
+import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
 export default function App() {
   const pages: Record<string, { title: string; description: string }> = {
     "/reaction-time": {
