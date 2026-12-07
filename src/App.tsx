@@ -1,25 +1,21 @@
 import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
-export default function App() {
-  const pages: Record<string, { title: string; description: string }> = {
-    "/reaction-time": {
-      title: "Reaction Time",
-      description: "Reaction test page.",
-    },
-    "/sequence-memory": {
-      title: "Sequence Memory",
-      description: "Sequence memory page.",
-    },
-  };
-  const page = pages[window.location.pathname];
+import SequenceMemory from "./tests/SequenceMemory";
 
-  if (page) {
+export default function App() {
+  const pages: Record<string, string> = {
+    "/reaction-time": "Reaction Time",
+    "/sequence-memory": "Sequence Memory",
+  };
+  const pageTitle = pages[window.location.pathname];
+
+  if (pageTitle) {
     return (
       <main>
-        <h1>{page.title}</h1>
+        <h1>{pageTitle}</h1>
         {window.location.pathname === "/reaction-time" ? (
           <ReactionTimeTest />
         ) : (
-          <p>{page.description}</p>
+          <SequenceMemory />
         )}
         <button onClick={() => window.location.assign("/")}>Home</button>
       </main>
