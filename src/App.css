@@ -51,10 +51,14 @@
 }
 
 .test-card {
+  --card-radius: 30px;
+  --button-gap: 14px;
+  --border-width: 1px;
+
   background-color: white;
-  border: 1px solid #dce4ef;
-  border-radius: 16px;
-  padding: 32px;
+  border: var(--border-width) solid #dce4ef;
+  border-radius: var(--card-radius);
+  padding: calc(var(--button-gap) - var(--border-width));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -65,7 +69,12 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
+.test-card h2 {
+  margin: 27px 27px 0;
+}
+
 .test-card p {
+  margin: 0 27px 24px;
   color: #52627a;
   flex: 1;
 }
@@ -83,6 +92,11 @@
   min-height: 44px;
   font-weight: bold;
   transition: background-color 0.2s;
+}
+
+.test-card button {
+  width: 100%;
+  border-radius: calc(var(--card-radius) - var(--button-gap));
 }
 
 .navbar button:hover,
@@ -126,8 +140,12 @@
     padding: 24px 16px;
   }
 
-  .test-card {
-    padding: 24px;
+  .test-card h2 {
+    margin: 19px 19px 0;
+  }
+
+  .test-card p {
+    margin: 0 19px 24px;
   }
 
   .test-page {
