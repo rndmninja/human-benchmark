@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-type GameState = "idle" | "waiting" | "ready" | "result";
+type GameState = "idle" | "waiting" | "ready" | "result" | "tooEarly";
 
 export default function ReactionTimeTest() {
   const [gameState, setGameState] = useState<GameState>("idle");
@@ -30,6 +30,11 @@ export default function ReactionTimeTest() {
   }
 
   function handleReaction() {
+    if (gameState === "waiting") {
+      setGameState("tooEarly");
+      return;
+    }
+
     if (gameState !== "ready" || signalTime.current === null) {
       return;
     }
@@ -54,12 +59,15 @@ export default function ReactionTimeTest() {
         {gameState === "waiting" && "Wait for the green signal..."}
         {gameState === "ready" && "Click the green area now!"}
         {gameState === "result" && `Your reaction time: ${reactionTime} ms`}
+
+        {gameState === "tooEarly" &&
+          "Too early! Wait for the green signal and try again."}
       </p>
 
       <button
         type="button"
         onClick={handleReaction}
-        disabled={gameState !== "ready"}
+        disabled={gameState !== "waiting" && gameState !== "ready"}
         style={{
           backgroundColor: gameState === "ready" ? "green" : "darkred",
           padding: "40px",
