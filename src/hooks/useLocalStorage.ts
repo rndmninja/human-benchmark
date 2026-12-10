@@ -6,7 +6,7 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       const storedValue = localStorage.getItem(key);
 
       return storedValue !== null
-        ? JSON.parse(storedValue) as T
+        ? (JSON.parse(storedValue) as T)
         : initialValue;
     } catch {
       return initialValue;
