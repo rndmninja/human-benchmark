@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
+import SequenceMemory from "./tests/SequenceMemory";
 import { TEST_CONFIG } from "./types";
 import type { TestId } from "./types";
 import { getBestScores } from "./storage/scores";
@@ -99,9 +100,7 @@ export default function App() {
         {page === TEST_CONFIG.memory.path && (
           <section className="test-page">
             <h1>Sequence Memory</h1>
-            <p>This test is not available yet.</p>
-
-            <button onClick={() => navigate("/")}>Back to home</button>
+            <SequenceMemory />
           </section>
         )}
 
