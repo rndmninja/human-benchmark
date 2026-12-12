@@ -74,9 +74,42 @@
 }
 
 .test-card p {
-  margin: 0 27px 24px;
+  margin: 0 27px 8px;
   color: #52627a;
   flex: 1;
+}
+
+/* Personal best */
+
+.personal-best {
+  margin: 0 27px 8px;
+  padding-top: 16px;
+  border-top: 1px solid #dce4ef;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.personal-best-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #52627a;
+}
+
+.personal-best-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #2459b3;
+  font-variant-numeric: tabular-nums;
+}
+
+.personal-best-unit {
+  font-size: 16px;
+  font-weight: normal;
+  color: #52627a;
 }
 
 /* Buttons */
@@ -96,6 +129,7 @@
 
 .test-card button {
   width: 100%;
+  margin-top: auto;
   border-radius: calc(var(--card-radius) - var(--button-gap));
 }
 
@@ -145,7 +179,11 @@
   }
 
   .test-card p {
-    margin: 0 19px 24px;
+    margin: 0 19px 8px;
+  }
+
+  .personal-best {
+    margin: 0 19px 8px;
   }
 
   .test-page {

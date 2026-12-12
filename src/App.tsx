@@ -1,6 +1,56 @@
 import { useState, useEffect } from "react";
 import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
+import { TEST_CONFIG } from "./types";
+import type { TestId } from "./types";
+import { getBestScores } from "./storage/scores";
 import "./App.css";
+
+type MainMenuProps = {
+  navigate: (path: string) => void;
+};
+
+function MainMenu({ navigate }: MainMenuProps) {
+  const [bestScores] = useState(getBestScores);
+
+  return (
+    <>
+      <section className="intro">
+        <h1>Human Benchmark</h1>
+        <p>Test your reaction time and memory.</p>
+      </section>
+
+      <section className="test-grid">
+        {(Object.keys(TEST_CONFIG) as TestId[]).map((testId) => {
+          const test = TEST_CONFIG[testId];
+          const bestScore = bestScores[testId];
+
+          return (
+            <article className="test-card" key={testId}>
+              <h2>{test.name}</h2>
+
+              <p>{test.description}</p>
+
+              {bestScore !== undefined && (
+                <div className="personal-best">
+                  <span className="personal-best-label">Personal Best</span>
+
+                  <div className="personal-best-value">
+                    {bestScore}
+                    <span className="personal-best-unit">{test.unit}</span>
+                  </div>
+                </div>
+              )}
+
+              <button onClick={() => navigate(test.path)}>
+                {test.buttonLabel}
+              </button>
+            </article>
+          );
+        })}
+      </section>
+    </>
+  );
+}
 
 export default function App() {
   const [page, setPage] = useState(window.location.pathname);
@@ -29,83 +79,39 @@ export default function App() {
     <>
       <header className="header">
         <nav className="navbar">
-          <button
-            className="brand"
-            onClick={() => navigate("/")}
-          >
+          <button className="brand" onClick={() => navigate("/")}>
             Human Benchmark
           </button>
 
-          {page !== "/" && (
-            <button onClick={() => navigate("/")}>
-              Home
-            </button>
-          )}
+          {page !== "/" && <button onClick={() => navigate("/")}>Home</button>}
         </nav>
       </header>
 
       <main className="container">
-        {page === "/" && (
-          <>
-            <section className="intro">
-              <h1>Human Benchmark</h1>
-              <p>Test your reaction time and memory.</p>
-            </section>
+        {page === "/" && <MainMenu navigate={navigate} />}
 
-            <section className="test-grid">
-              <article className="test-card">
-                <h2>Reaction Time</h2>
-
-                <p>
-                  Measure how quickly you respond
-                  to a visual signal.
-                </p>
-
-                <button
-                  onClick={() => navigate("/reaction-time")}
-                >
-                  Start test
-                </button>
-              </article>
-
-              <article className="test-card">
-                <h2>Sequence Memory</h2>
-
-                <p>Remember and repeat a sequence.</p>
-
-                <button
-                  onClick={() => navigate("/sequence-memory")}
-                >
-                  Open test
-                </button>
-              </article>
-            </section>
-          </>
-        )}
-
-        {page === "/reaction-time" && (
+        {page === TEST_CONFIG.reaction.path && (
           <section className="test-page">
             <ReactionTimeTest />
           </section>
         )}
 
-        {page === "/sequence-memory" && (
+        {page === TEST_CONFIG.memory.path && (
           <section className="test-page">
             <h1>Sequence Memory</h1>
             <p>This test is not available yet.</p>
 
-            <button onClick={() => navigate("/")}>
-              Back to home
-            </button>
+            <button onClick={() => navigate("/")}>Back to home</button>
           </section>
         )}
 
-        {!["/", "/reaction-time", "/sequence-memory"].includes(page) && (
+        {!["/", TEST_CONFIG.reaction.path, TEST_CONFIG.memory.path].includes(
+          page,
+        ) && (
           <section className="test-page">
             <h1>Page not found</h1>
-            <button onClick={() => navigate("/")}>
-              Back to home
-            </button>
+
+            <button onClick={() => navigate("/")}>Back to home</button>
           </section>
         )}
       </main>
