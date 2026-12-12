@@ -75,7 +75,11 @@ export default function ReactionTimeTest() {
           borderRadius: "8px",
         }}
       >
-        {gameState === "ready" ? "CLICK!" : "WAIT"}
+        {gameState === "idle" && "Press Start"}
+        {gameState === "waiting" && "WAIT"}
+        {gameState === "ready" && "CLICK!"}
+        {gameState === "result" && "Finished"}
+        {gameState === "tooEarly" && "TOO EARLY!"}
       </button>
 
       <div>
