@@ -1,8 +1,8 @@
+import { TEST_CONFIG } from "../types";
 import type { TestId, BestScores } from "../types";
 
 export const STORAGE_KEY = "human-benchmark-scores";
 
-// Tarkistaa jos Score on kelvollinen (positiivinen numero)
 function isValidScore(score: unknown): score is number {
   return (
     typeof score === "number" &&
@@ -11,7 +11,6 @@ function isValidScore(score: unknown): score is number {
   );
 }
 
-// Hakee parhaat pisteet localStoragesta ja palauttaa ne BestScores-objektina
 export function getBestScores(): BestScores {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -20,20 +19,21 @@ export function getBestScores(): BestScores {
       return {};
     }
 
-    const parsed = JSON.parse(stored);
+    const parsed: unknown = JSON.parse(stored);
 
     if (typeof parsed !== "object" || parsed === null) {
       return {};
     }
 
+    const data = parsed as Record<string, unknown>;
     const scores: BestScores = {};
 
-    if (isValidScore(parsed.reaction)) {
-      scores.reaction = parsed.reaction;
-    }
+    for (const testId of Object.keys(TEST_CONFIG) as TestId[]) {
+      const score = data[testId];
 
-    if (isValidScore(parsed.memory)) {
-      scores.memory = parsed.memory;
+      if (isValidScore(score)) {
+        scores[testId] = score;
+      }
     }
 
     return scores;
@@ -46,7 +46,6 @@ export function getBest(testId: TestId): number | undefined {
   return getBestScores()[testId];
 }
 
-// Tallentaa uuden parhaan pistemäärän localStorageen, jos se on parempi kuin aiempi paras
 export function saveScore(
   testId: TestId,
   score: number
@@ -58,10 +57,11 @@ export function saveScore(
   }
 
   const previousBest = scores[testId];
+  const direction = TEST_CONFIG[testId].direction;
 
   const isNewBest =
     previousBest === undefined ||
-    (testId === "reaction"
+    (direction === "lower"
       ? score < previousBest
       : score > previousBest);
 
