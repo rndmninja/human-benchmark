@@ -59,7 +59,6 @@ export default function ReactionTimeTest() {
         {gameState === "waiting" && "Wait for the green signal..."}
         {gameState === "ready" && "Click the green area now!"}
         {gameState === "result" && `Your reaction time: ${reactionTime} ms`}
-
         {gameState === "tooEarly" &&
           "Too early! Wait for the green signal and try again."}
       </p>
@@ -86,9 +85,11 @@ export default function ReactionTimeTest() {
         <button
           type="button"
           onClick={startTest}
-          disabled={gameState !== "idle"}
+          disabled={gameState === "waiting" || gameState === "ready"}
         >
-          Start
+          {gameState === "result" || gameState === "tooEarly"
+            ? "Try Again"
+            : "Start"}
         </button>
 
         <button type="button" onClick={resetTest}>
