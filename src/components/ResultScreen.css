@@ -1,0 +1,133 @@
+.result-screen {
+  --card-radius: 30px;
+  --button-gap: 14px;
+  --border-width: 1px;
+
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: white;
+  border: var(--border-width) solid #dce4ef;
+  border-radius: var(--card-radius);
+  padding: calc(var(--button-gap) - var(--border-width));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Result content */
+
+.result-content {
+  padding: 19px;
+  text-align: center;
+}
+
+.result-content h1 {
+  font-size: clamp(28px, 5vw, 40px);
+  color: #17243b;
+}
+
+.result-label {
+  margin-top: 24px;
+  color: #52627a;
+  font-size: 18px;
+}
+
+/* Score */
+
+.result-score {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(48px, 10vw, 72px);
+  font-weight: bold;
+  color: #2459b3;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-score span {
+  font-size: 24px;
+  font-weight: normal;
+  color: #52627a;
+}
+
+/* New personal best */
+
+.new-record {
+  margin-top: 8px;
+  color: #25854b;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Personal best */
+
+.result-personal-best {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #dce4ef;
+}
+
+.result-personal-best p {
+  color: #52627a;
+  font-size: 16px;
+}
+
+.result-best-score {
+  margin-top: 8px;
+  color: #17243b;
+  font-size: 28px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+
+.result-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--button-gap);
+}
+
+.result-actions button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: calc(
+    var(--card-radius) - var(--button-gap)
+  );
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.result-restart {
+  background-color: #2459b3;
+  color: white;
+}
+
+.result-restart:hover {
+  background-color: #17438b;
+}
+
+.result-exit {
+  background-color: #edf2fa;
+  color: #2459b3;
+}
+
+.result-exit:hover {
+  background-color: #dce4ef;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .result-content {
+    padding: 11px;
+  }
+}

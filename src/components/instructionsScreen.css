@@ -1,0 +1,115 @@
+.instructions-screen {
+  --card-radius: 30px;
+  --button-gap: 14px;
+  --border-width: 1px;
+
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: white;
+  border: var(--border-width) solid #dce4ef;
+  border-radius: var(--card-radius);
+  padding: calc(var(--button-gap) - var(--border-width));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instructions-content {
+  padding: 19px;
+}
+
+.instructions-content h1 {
+  text-align: center;
+  font-size: clamp(28px, 5vw, 40px);
+  color: #17243b;
+}
+
+.instructions-content h2 {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: normal;
+  color: #52627a;
+}
+
+.instructions-list {
+  list-style: none;
+  counter-reset: instruction;
+  margin: 24px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid #dce4ef;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instructions-list li {
+  counter-increment: instruction;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: #17243b;
+}
+
+.instructions-list li::before {
+  content: counter(instruction);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  background-color: #edf2fa;
+  color: #2459b3;
+  font-weight: bold;
+  border-radius: 50%;
+}
+
+.instructions-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--button-gap);
+}
+
+.instructions-actions button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: calc(
+    var(--card-radius) - var(--button-gap)
+  );
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.instructions-start {
+  background-color: #2459b3;
+  color: white;
+}
+
+.instructions-start:hover {
+  background-color: #17438b;
+}
+
+.instructions-exit {
+  background-color: #edf2fa;
+  color: #2459b3;
+}
+
+.instructions-exit:hover {
+  background-color: #dce4ef;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+  .instructions-content {
+    padding: 11px;
+  }
+}
