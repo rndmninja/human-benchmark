@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getBest, saveScore } from "../storage/scores";
 
 const GRID_SIZE = 3;
 const TILE_COUNT = GRID_SIZE * GRID_SIZE;
@@ -27,6 +28,10 @@ export default function SequenceMemory() {
     () => new Set(),
   );
   const [wrongTile, setWrongTile] = useState<number | null>(null);
+  const [completionStreak, setCompletionStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(
+    () => getBest("memory") ?? 0,
+  );
 
   const showNumbers = status === "preview" || status === "lost";
 
@@ -37,6 +42,7 @@ export default function SequenceMemory() {
 
     if (tiles[index] !== nextNumber) {
       setWrongTile(index);
+      setCompletionStreak(0);
       setStatus("lost");
       return;
     }
@@ -44,6 +50,10 @@ export default function SequenceMemory() {
     setClickedTiles((previous) => new Set(previous).add(index));
 
     if (nextNumber === TILE_COUNT) {
+      const newStreak = completionStreak + 1;
+      const scores = saveScore("memory", newStreak);
+      setCompletionStreak(newStreak);
+      setBestStreak(scores.memory ?? newStreak);
       setStatus("won");
       return;
     }
@@ -74,6 +84,10 @@ export default function SequenceMemory() {
       <p className="sequence-memory_status" aria-live="polite">
         {statusMessage}
       </p>
+      <div className="sequence-memory_scores">
+        <p>Current completion streak: {completionStreak}</p>
+        <p>Best completion streak: {bestStreak}</p>
+      </div>
       <div
         className="sequence-memory_grid"
         role="group"

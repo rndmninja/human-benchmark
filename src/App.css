@@ -203,6 +203,17 @@
   min-height: 1.5em;
 }
 
+.sequence-memory_scores {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.sequence-memory_scores p {
+  margin: 0;
+}
+
 .sequence-memory_grid {
   display: grid;
   justify-content: center;

@@ -12,7 +12,7 @@ export const TEST_CONFIG = {
     description: "Remember and repeat a sequence.",
     path: "/sequence-memory",
     buttonLabel: "Open test",
-    unit: "pts",
+    unit: "sequences in a row",
     direction: "higher",
   },
   // lisää muita testejä tähän tarvittaessa
