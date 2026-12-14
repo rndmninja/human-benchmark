@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import SequenceMemory from "../tests/SequenceMemory";
+import SequenceMemory from "../tests/memory/SequenceMemory";
 import { getBest } from "../storage/scores";
 
 describe("SequenceMemory", () => {

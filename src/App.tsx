@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
-import SequenceMemory from "./tests/SequenceMemory";
+import SequenceMemory from "./tests/memory/SequenceMemory";
 import { TEST_CONFIG } from "./types";
 import type { TestId } from "./types";
 import { getBestScores } from "./storage/scores";
