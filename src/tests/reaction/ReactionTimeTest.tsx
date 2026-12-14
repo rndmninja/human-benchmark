@@ -1,11 +1,16 @@
 import { useState, useEffect, useRef } from "react";
+import { getBest, saveScore } from "../../storage/scores";
 
-type GameState = "idle" | "waiting" | "ready" | "result";
+type GameState = "idle" | "waiting" | "ready" | "result" | "tooEarly";
 
 export default function ReactionTimeTest() {
   const [gameState, setGameState] = useState<GameState>("idle");
 
   const [reactionTime, setReactionTime] = useState<number | null>(null);
+
+  const [bestTime, setBestTime] = useState<number | undefined>(() =>
+    getBest("reaction"),
+  );
 
   const signalTime = useRef<number | null>(null);
 
@@ -30,13 +35,28 @@ export default function ReactionTimeTest() {
   }
 
   function handleReaction() {
+    if (gameState === "waiting") {
+      setGameState("tooEarly");
+      return;
+    }
+
     if (gameState !== "ready" || signalTime.current === null) {
       return;
     }
 
     const time = performance.now() - signalTime.current;
-    setReactionTime(Math.round(time));
+    const result = Math.round(time);
+
+    setReactionTime(result);
     setGameState("result");
+
+    // Save the score and update the personal best
+    try {
+      const updatedScores = saveScore("reaction", result);
+      setBestTime(updatedScores.reaction);
+    } catch (error) {
+      console.error("Could not save reaction time:", error);
+    }
   }
 
   function resetTest() {
@@ -54,12 +74,14 @@ export default function ReactionTimeTest() {
         {gameState === "waiting" && "Wait for the green signal..."}
         {gameState === "ready" && "Click the green area now!"}
         {gameState === "result" && `Your reaction time: ${reactionTime} ms`}
+        {gameState === "tooEarly" &&
+          "Too early! Wait for the green signal and try again."}
       </p>
 
       <button
         type="button"
         onClick={handleReaction}
-        disabled={gameState !== "ready"}
+        disabled={gameState !== "waiting" && gameState !== "ready"}
         style={{
           backgroundColor: gameState === "ready" ? "green" : "darkred",
           padding: "40px",
@@ -67,16 +89,24 @@ export default function ReactionTimeTest() {
           borderRadius: "8px",
         }}
       >
-        {gameState === "ready" ? "CLICK!" : "WAIT"}
+        {gameState === "idle" && "Press Start"}
+        {gameState === "waiting" && "WAIT"}
+        {gameState === "ready" && "CLICK!"}
+        {gameState === "result" && "Finished"}
+        {gameState === "tooEarly" && "TOO EARLY!"}
       </button>
+
+      {bestTime !== undefined && <p>Personal best: {bestTime} ms</p>}
 
       <div>
         <button
           type="button"
           onClick={startTest}
-          disabled={gameState !== "idle"}
+          disabled={gameState === "waiting" || gameState === "ready"}
         >
-          Start
+          {gameState === "result" || gameState === "tooEarly"
+            ? "Try Again"
+            : "Start"}
         </button>
 
         <button type="button" onClick={resetTest}>
