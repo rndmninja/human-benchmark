@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { getBest, saveScore } from "../../storage/scores";
 
 type GameState = "idle" | "waiting" | "ready" | "result" | "tooEarly";
 
@@ -6,6 +7,10 @@ export default function ReactionTimeTest() {
   const [gameState, setGameState] = useState<GameState>("idle");
 
   const [reactionTime, setReactionTime] = useState<number | null>(null);
+
+  const [bestTime, setBestTime] = useState<number | undefined>(() =>
+    getBest("reaction"),
+  );
 
   const signalTime = useRef<number | null>(null);
 
@@ -40,8 +45,18 @@ export default function ReactionTimeTest() {
     }
 
     const time = performance.now() - signalTime.current;
-    setReactionTime(Math.round(time));
+    const result = Math.round(time);
+
+    setReactionTime(result);
     setGameState("result");
+
+    // Save the score and update the personal best
+    try {
+      const updatedScores = saveScore("reaction", result);
+      setBestTime(updatedScores.reaction);
+    } catch (error) {
+      console.error("Could not save reaction time:", error);
+    }
   }
 
   function resetTest() {
@@ -80,6 +95,8 @@ export default function ReactionTimeTest() {
         {gameState === "result" && "Finished"}
         {gameState === "tooEarly" && "TOO EARLY!"}
       </button>
+
+      {bestTime !== undefined && <p>Personal best: {bestTime} ms</p>}
 
       <div>
         <button
