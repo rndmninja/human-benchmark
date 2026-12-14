@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getBest, saveScore } from "../storage/scores";
+import { getBest, saveScore } from "../../storage/scores";
 
 const GRID_SIZE = 3;
 const TILE_COUNT = GRID_SIZE * GRID_SIZE;
