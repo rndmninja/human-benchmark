@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { getBest, saveScore } from "../../storage/scores";
+import { getBest } from "../../storage/scores";
+import type { TestProps } from "../../types";
 
 const GRID_SIZE = 3;
 const TILE_COUNT = GRID_SIZE * GRID_SIZE;
 
-type GameStatus = "preview" | "playing" | "won" | "lost";
+type GameStatus = "preview" | "playing" | "won";
 
 function createShuffledTiles(): number[] {
   const numbers = Array.from({ length: TILE_COUNT }, (_, index) => index + 1);
@@ -20,20 +21,19 @@ function createShuffledTiles(): number[] {
   return numbers;
 }
 
-export default function SequenceMemory() {
+export default function SequenceMemory({ onFinish, onProgress }: TestProps) {
   const [tiles, setTiles] = useState<number[]>(createShuffledTiles);
   const [status, setStatus] = useState<GameStatus>("preview");
   const [nextNumber, setNextNumber] = useState(1);
   const [clickedTiles, setClickedTiles] = useState<Set<number>>(
     () => new Set(),
   );
-  const [wrongTile, setWrongTile] = useState<number | null>(null);
   const [completionStreak, setCompletionStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(
     () => getBest("memory") ?? 0,
   );
 
-  const showNumbers = status === "preview" || status === "lost";
+  const showNumbers = status === "preview";
 
   function handleTileClick(index: number) {
     if (status !== "preview" && status !== "playing") {
@@ -41,9 +41,7 @@ export default function SequenceMemory() {
     }
 
     if (tiles[index] !== nextNumber) {
-      setWrongTile(index);
-      setCompletionStreak(0);
-      setStatus("lost");
+      onFinish(completionStreak);
       return;
     }
 
@@ -51,9 +49,9 @@ export default function SequenceMemory() {
 
     if (nextNumber === TILE_COUNT) {
       const newStreak = completionStreak + 1;
-      const scores = saveScore("memory", newStreak);
+      const best = onProgress(newStreak);
       setCompletionStreak(newStreak);
-      setBestStreak(scores.memory ?? newStreak);
+      setBestStreak(best ?? bestStreak);
       setStatus("won");
       return;
     }
@@ -67,7 +65,6 @@ export default function SequenceMemory() {
     setStatus("preview");
     setNextNumber(1);
     setClickedTiles(new Set());
-    setWrongTile(null);
   }
 
   let statusMessage = "Memorize the numbers, then click 1 to begin.";
@@ -75,8 +72,6 @@ export default function SequenceMemory() {
     statusMessage = `Now click ${nextNumber}.`;
   } else if (status === "won") {
     statusMessage = "You completed the sequence.";
-  } else if (status === "lost") {
-    statusMessage = "Incorrect tile. Try the sequence again.";
   }
 
   return (
@@ -92,15 +87,12 @@ export default function SequenceMemory() {
         className="sequence-memory_grid"
         role="group"
         aria-label="Sequence memory tiles"
-        style={{ gridTemplateColumns: `repeat(${GRID_SIZE}, 76px)` }}
       >
         {tiles.map((number, index) => {
           const isCorrect = clickedTiles.has(index);
-          const isWrong = wrongTile === index;
           const classNames = [
             "sequence-memory_tile",
             isCorrect && "sequence-memory_tile--correct",
-            isWrong && "sequence-memory_tile--wrong",
           ]
             .filter(Boolean)
             .join(" ");
@@ -118,7 +110,7 @@ export default function SequenceMemory() {
                     : `Tile ${index + 1}`
               }
               disabled={
-                status === "won" || status === "lost" || isCorrect
+                status === "won" || isCorrect
               }
               onClick={() => handleTileClick(index)}
             >
@@ -127,9 +119,16 @@ export default function SequenceMemory() {
           );
         })}
       </div>
-      <button type="button" onClick={startAgain}>
-        Play again
-      </button>
+      {status === "won" && (
+        <div className="sequence-memory_scores">
+          <button type="button" onClick={startAgain}>
+            Next sequence
+          </button>
+          <button type="button" onClick={() => onFinish(completionStreak)}>
+            Finish test
+          </button>
+        </div>
+      )}
     </section>
   );
 }

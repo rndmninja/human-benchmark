@@ -2,9 +2,34 @@ import { useState, useEffect } from "react";
 import ReactionTimeTest from "./tests/reaction/ReactionTimeTest";
 import SequenceMemory from "./tests/memory/SequenceMemory";
 import { TEST_CONFIG } from "./types";
-import type { TestId } from "./types";
+import type { TestId, TestProps } from "./types";
+import type { ComponentType } from "react";
+import GameSession from "./components/GameSession";
 import { getBestScores } from "./storage/scores";
 import "./App.css";
+
+const GAME_COMPONENTS: Record<
+  TestId,
+  { component: ComponentType<TestProps>; instructions: readonly string[] }
+> = {
+  reaction: {
+    component: ReactionTimeTest,
+    instructions: [
+      "Wait until the screen turns green.",
+      "Click the green area as quickly as possible.",
+      "Your reaction time is measured in milliseconds.",
+    ],
+  },
+  memory: {
+    component: SequenceMemory,
+    instructions: [
+      "Memorize the positions of the numbered tiles.",
+      "Click 1 to begin. The remaining numbers will disappear.",
+      "Select all nine tiles in ascending order from memory.",
+      "Complete consecutive sequences to increase your streak. A wrong tile ends the test.",
+    ],
+  },
+};
 
 type MainMenuProps = {
   navigate: (path: string) => void;
@@ -76,6 +101,10 @@ export default function App() {
     setPage(path);
   }
 
+  const activeTestId = (Object.keys(TEST_CONFIG) as TestId[]).find(
+    (testId) => TEST_CONFIG[testId].path === page,
+  );
+
   return (
     <>
       <header className="header">
@@ -91,22 +120,17 @@ export default function App() {
       <main className="container">
         {page === "/" && <MainMenu navigate={navigate} />}
 
-        {page === TEST_CONFIG.reaction.path && (
-          <section className="test-page">
-            <ReactionTimeTest />
-          </section>
+        {activeTestId !== undefined && (
+          <GameSession
+            key={activeTestId}
+            testId={activeTestId}
+            instructions={GAME_COMPONENTS[activeTestId].instructions}
+            GameComponent={GAME_COMPONENTS[activeTestId].component}
+            onExit={() => navigate("/")}
+          />
         )}
 
-        {page === TEST_CONFIG.memory.path && (
-          <section className="test-page">
-            <h1>Sequence Memory</h1>
-            <SequenceMemory />
-          </section>
-        )}
-
-        {!["/", TEST_CONFIG.reaction.path, TEST_CONFIG.memory.path].includes(
-          page,
-        ) && (
+        {page !== "/" && activeTestId === undefined && (
           <section className="test-page">
             <h1>Page not found</h1>
 

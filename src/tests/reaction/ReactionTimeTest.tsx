@@ -1,17 +1,13 @@
 import { useState, useEffect, useRef } from "react";
+import type { TestProps } from "../../types";
 
-type GameState = "idle" | "waiting" | "ready" | "result";
+type GameState = "waiting" | "ready";
 
-export default function ReactionTimeTest() {
-  const [gameState, setGameState] = useState<GameState>("idle");
-
-  const [reactionTime, setReactionTime] = useState<number | null>(null);
-
+export default function ReactionTimeTest({ onFinish }: TestProps) {
+  const [gameState, setGameState] = useState<GameState>("waiting");
   const signalTime = useRef<number | null>(null);
 
   useEffect(() => {
-    if (gameState !== "waiting") return;
-
     // Random delay between 2 and 5 seconds
     const delay = Math.random() * 3000 + 2000;
 
@@ -21,13 +17,7 @@ export default function ReactionTimeTest() {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [gameState]);
-
-  function startTest() {
-    setReactionTime(null);
-    signalTime.current = null;
-    setGameState("waiting");
-  }
+  }, []);
 
   function handleReaction() {
     if (gameState !== "ready" || signalTime.current === null) {
@@ -35,14 +25,7 @@ export default function ReactionTimeTest() {
     }
 
     const time = performance.now() - signalTime.current;
-    setReactionTime(Math.round(time));
-    setGameState("result");
-  }
-
-  function resetTest() {
-    setGameState("idle");
-    setReactionTime(null);
-    signalTime.current = null;
+    onFinish(Math.round(time));
   }
 
   return (
@@ -50,10 +33,9 @@ export default function ReactionTimeTest() {
       <h2>Reaction Time Test</h2>
 
       <p aria-live="polite">
-        {gameState === "idle" && "Press Start to begin the test."}
-        {gameState === "waiting" && "Wait for the green signal..."}
-        {gameState === "ready" && "Click the green area now!"}
-        {gameState === "result" && `Your reaction time: ${reactionTime} ms`}
+        {gameState === "waiting"
+          ? "Wait for the green signal..."
+          : "Click the green area now!"}
       </p>
 
       <button
@@ -69,20 +51,6 @@ export default function ReactionTimeTest() {
       >
         {gameState === "ready" ? "CLICK!" : "WAIT"}
       </button>
-
-      <div>
-        <button
-          type="button"
-          onClick={startTest}
-          disabled={gameState !== "idle"}
-        >
-          Start
-        </button>
-
-        <button type="button" onClick={resetTest}>
-          Reset
-        </button>
-      </div>
     </section>
   );
 }

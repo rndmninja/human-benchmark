@@ -31,6 +31,7 @@ export type TestId = keyof typeof TEST_CONFIG;
 
 export type TestProps = {
   onFinish: (score: number) => void;
+  onProgress: (score: number) => number | undefined;
   onExit: () => void;
 };
 
