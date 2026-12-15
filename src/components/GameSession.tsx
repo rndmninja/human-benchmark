@@ -38,7 +38,11 @@ export default function GameSession({
 
   function startGame() {
     finished.current = false;
-    setSession({ phase: "playing", initialBest: getBest(testId) });
+
+    setSession({
+      phase: "playing",
+      initialBest: getBest(testId),
+    });
   }
 
   function finishGame(score: number) {
