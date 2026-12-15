@@ -1,68 +1,65 @@
 import { useState, useEffect, useRef } from "react";
-import { getBest, saveScore } from "../../storage/scores";
+import type { TestProps } from "../../types";
 
-type GameState = "idle" | "waiting" | "ready" | "result" | "tooEarly";
+type GameState = "waiting" | "ready" | "tooEarly";
 
-export default function ReactionTimeTest() {
-  const [gameState, setGameState] = useState<GameState>("idle");
-
-  const [reactionTime, setReactionTime] = useState<number | null>(null);
-
-  const [bestTime, setBestTime] = useState<number | undefined>(() =>
-    getBest("reaction"),
-  );
+export default function ReactionTimeTest({ onFinish }: TestProps) {
+  const [gameState, setGameState] =
+    useState<GameState>("waiting");
 
   const signalTime = useRef<number | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   useEffect(() => {
-    if (gameState !== "waiting") return;
+    if (gameState !== "waiting") {
+      return;
+    }
 
     // Random delay between 2 and 5 seconds
     const delay = Math.random() * 3000 + 2000;
 
-    const timer = setTimeout(() => {
+    timerRef.current = setTimeout(() => {
       signalTime.current = performance.now();
       setGameState("ready");
     }, delay);
 
-    return () => clearTimeout(timer);
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
   }, [gameState]);
-
-  function startTest() {
-    setReactionTime(null);
-    signalTime.current = null;
-    setGameState("waiting");
-  }
 
   function handleReaction() {
     if (gameState === "waiting") {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+
+      signalTime.current = null;
       setGameState("tooEarly");
       return;
     }
 
-    if (gameState !== "ready" || signalTime.current === null) {
+    if (
+      gameState !== "ready" ||
+      signalTime.current === null
+    ) {
       return;
     }
 
     const time = performance.now() - signalTime.current;
-    const result = Math.round(time);
 
-    setReactionTime(result);
-    setGameState("result");
-
-    // Save the score and update the personal best
-    try {
-      const updatedScores = saveScore("reaction", result);
-      setBestTime(updatedScores.reaction);
-    } catch (error) {
-      console.error("Could not save reaction time:", error);
-    }
+    onFinish(Math.round(time));
   }
 
-  function resetTest() {
-    setGameState("idle");
-    setReactionTime(null);
+  function restartTest() {
     signalTime.current = null;
+    setGameState("waiting");
   }
 
   return (
@@ -70,10 +67,12 @@ export default function ReactionTimeTest() {
       <h2>Reaction Time Test</h2>
 
       <p aria-live="polite">
-        {gameState === "idle" && "Press Start to begin the test."}
-        {gameState === "waiting" && "Wait for the green signal..."}
-        {gameState === "ready" && "Click the green area now!"}
-        {gameState === "result" && `Your reaction time: ${reactionTime} ms`}
+        {gameState === "waiting" &&
+          "Wait for the green signal..."}
+
+        {gameState === "ready" &&
+          "Click the green area now!"}
+
         {gameState === "tooEarly" &&
           "Too early! Wait for the green signal and try again."}
       </p>
@@ -81,38 +80,28 @@ export default function ReactionTimeTest() {
       <button
         type="button"
         onClick={handleReaction}
-        disabled={gameState !== "waiting" && gameState !== "ready"}
+        disabled={gameState === "tooEarly"}
         style={{
-          backgroundColor: gameState === "ready" ? "green" : "darkred",
+          backgroundColor:
+            gameState === "ready" ? "green" : "darkred",
           padding: "40px",
           color: "white",
-          borderRadius: "8px",
+          borderRadius: "16px",
         }}
       >
-        {gameState === "idle" && "Press Start"}
         {gameState === "waiting" && "WAIT"}
         {gameState === "ready" && "CLICK!"}
-        {gameState === "result" && "Finished"}
         {gameState === "tooEarly" && "TOO EARLY!"}
       </button>
 
-      {bestTime !== undefined && <p>Personal best: {bestTime} ms</p>}
-
-      <div>
+      {gameState === "tooEarly" && (
         <button
           type="button"
-          onClick={startTest}
-          disabled={gameState === "waiting" || gameState === "ready"}
+          onClick={restartTest}
         >
-          {gameState === "result" || gameState === "tooEarly"
-            ? "Try Again"
-            : "Start"}
+          Try Again
         </button>
-
-        <button type="button" onClick={resetTest}>
-          Reset
-        </button>
-      </div>
+      )}
     </section>
   );
 }
